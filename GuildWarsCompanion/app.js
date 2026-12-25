@@ -292,7 +292,12 @@ function wireBar(el) {
   });
 }
 wireBar($('bar')); wireBar($('minibar'));
-$('warn').addEventListener('click', e => { const w = e.target.closest('[data-where]'); if (w) { showSkill(byId.get(+w.dataset.where)); go(innerWidth < 1100 ? 'skills' : view === 'map' ? 'map' : 'skills'); } });
+$('warn').addEventListener('click', e => {
+  const w = e.target.closest('[data-where]'); if (!w) return;
+  const s = byId.get(+w.dataset.where); showSkill(s);
+  if (focusSkill(s.id)) return;
+  go('skills'); flash(`${s.name} has no boss on the map. Its capture spots are listed in the skill details.`);
+});
 $('attrs').addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const a = b.dataset.a; B.attrs[a] = Math.max(0, Math.min(12, (B.attrs[a] || 0) + +b.dataset.d));
@@ -879,7 +884,7 @@ function findPlace(ci, ri, p) {
   return null;
 }
 function focusSkill(id, boss) {
-  const L = (locs.get(id) || []).filter(l => findPlace(l.ci, l.ri, l.b)); if (!L.length) return;
+  const L = (locs.get(id) || []).filter(l => findPlace(l.ci, l.ri, l.b)); if (!L.length) return false;
   const here = L.filter(l => findPlace(l.ci, l.ri, l.b).w === wi);
   const pick = (boss && L.find(l => norm(l.b.boss) === norm(boss))) || here[0] || L[0];
   focus = id; $('mHideCap').checked = false; $('mElites').checked = true;
@@ -893,6 +898,7 @@ function focusSkill(id, boss) {
   $('mFocus').innerHTML = `<span>Showing <b>${esc(s.name)}</b> · ${L.length} spot${L.length > 1 ? 's' : ''} in ${regionsWith.map(esc).join(', ')}</span><button class="pin" id="mClear">Show all</button>`;
   pending = {ii: pl.ii, i: it.reg.bosses.indexOf(pick.b)};
   if (view === 'map') renderMap(false); else go('map');
+  return true;
 }
 $('mFocus').addEventListener('click', e => { if (e.target.id === 'mClear') { focus = null; $('mFocus').hidden = true; drawMarks(); } });
 $('mRegions').addEventListener('click', e => { const b = e.target.closest('[data-it]'); if (b) flyToItem(world().items[+b.dataset.it]); });
