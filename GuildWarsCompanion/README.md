@@ -7,7 +7,7 @@ One app that combines a build editor (what paw·ned² did) and an elite-capture 
 Builds, captured elites and settings are kept in `%LocalAppData%\GuildWarsCompanion`, and it finds
 `Documents\Guild Wars\Templates\Skills` on its own.
 
-**Without installing:** double-click `index.html` to use it in a browser (Edge or Chrome can link the templates folder;
+**Without installing:** use it online at https://newman3000.github.io/GuildWarsCompanion/, or double-click `index.html` to open your own copy in a browser (Edge or Chrome can link the templates folder;
 other browsers import from a picked folder and export a .zip). Data saved in a browser stays in that browser.
 
 ## What it does
