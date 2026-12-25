@@ -610,10 +610,10 @@ const shown = it => it.pre ? preSearing : !(preSearing && it.ci === 0 && it.reg.
 const toW = (it, p) => [it.x + it.s * p.x, it.y + it.s * p.y];
 $('mCamp').innerHTML = WORLDS.map((W, i) => `<option value="${i}">${esc(W.name)}</option>`).join('');
 function fillMProf() {
-  const cur = $('mProf').value, first = !$('mProf').options.length;
+  const cur = $('mProf').value;   // empty at first, which is "All professions"
   const bp = [PROFS[B.pri]?.n, PROFS[B.sec]?.n].filter(Boolean);
-  $('mProf').innerHTML = `<option value="build">My build’s professions (${bp.map(p => PROFS[PROF_ID[p]].a).join('/')})</option><option value="">All professions</option>` + PROFS.map(p => p ? `<option>${p.n}</option>` : '').join('');
-  $('mProf').value = first ? 'build' : cur;   // keep the user's choice, including "All professions"
+  $('mProf').innerHTML = `<option value="">All professions</option><option value="build">My build’s professions (${bp.map(p => PROFS[PROF_ID[p]].a).join('/')})</option>` + PROFS.map(p => p ? `<option>${p.n}</option>` : '').join('');
+  $('mProf').value = cur;   // keep the user's choice
 }
 function markerVisible(b) {
   if (!$('mElites').checked) return false;
