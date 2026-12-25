@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guild Wars Companion</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon-small.svg">
+<link rel="icon" type="image/png" sizes="256x256" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Guild Wars Companion</h1>
+    <p id="dataNote" class="mute">Loading skills…</p>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#build" data-v="build" class="tab-build">Build</a>
+    <a href="#skills" data-v="skills">Skills</a>
+    <a href="#map" data-v="map">Capture map</a>
+    <a href="#library" data-v="library">Library</a>
+  </nav>
+  <div class="topctl">
+    <label class="field small"><span>Character</span>
+      <select id="charSel"></select>
+    </label>
+    <form id="charNew" class="charnew" hidden>
+      <input id="charName" placeholder="Character name" maxlength="20" autocomplete="off">
+      <button class="btn">Add</button>
+      <button type="button" class="btn ghost" id="charCancel">Cancel</button>
+    </form>
+    <div class="seg" role="group" aria-label="Game mode">
+      <button id="modePve" class="on">PvE</button><button id="modePvp">PvP</button>
+    </div>
+  </div>
+</header>
+
+<div class="minibar" id="minibar"></div>
+
+<main class="shell">
+  <section id="build" class="panel buildp" aria-label="Build editor">
+   <div class="bgrid">
+   <div class="bcol">
+    <div class="brow">
+      <label class="field grow"><span>Build name</span><input id="bName" maxlength="40" autocomplete="off"></label>
+      <label class="field w9"><span>Team</span><input id="bTeam" maxlength="30" placeholder="None" autocomplete="off"></label>
+    </div>
+    <div class="brow">
+      <label class="field grow"><span>Primary</span><select id="bPri"></select></label>
+      <label class="field grow"><span>Secondary</span><select id="bSec"></select></label>
+    </div>
+    <div class="bar" id="bar"></div>
+    <ul class="warn" id="warn"></ul>
+
+    <div class="code">
+      <label class="field grow"><span>Template code</span><input id="bCode" readonly></label>
+      <button class="btn" id="copyCode">Copy</button>
+    </div>
+    <form class="code" id="impForm">
+      <label class="field grow"><span>Load a template code</span><input id="impCode" placeholder="Paste a code from the game, e.g. OQBDAqwDSnBhB…" autocomplete="off"></label>
+      <button class="btn">Load</button>
+    </form>
+    <p class="msg" id="codeMsg" role="status"></p>
+   </div>
+   <div class="bcol">
+    <div class="pts">
+      <div class="ptshead"><h2>Attributes</h2><span id="ptsTxt"></span></div>
+      <div class="meter"><i id="ptsBar"></i></div>
+    </div>
+    <div id="attrs" class="attrs"></div>
+    <p class="mute hint">Bonus covers runes, headgear, weapon mods, skills and consumables (up to +8, so an attribute can reach 20). Points are 200 at level 20 with all attribute quests done.</p>
+    <div class="brow acts">
+      <button class="btn gold" id="saveBuild">Save to library</button>
+      <button class="btn" id="saveGw" title="Writes this build as a template Guild Wars can load">Save to Guild Wars</button>
+      <button class="btn ghost" id="newBuild">New build</button>
+    </div>
+   </div>
+   </div>
+  </section>
+  <div class="gutter" id="gutter" role="separator" aria-orientation="vertical" aria-label="Resize build panel" tabindex="0" title="Drag to resize. Double-click to reset."></div>
+
+  <section id="skills" class="view" aria-label="Skill browser">
+    <div class="filters">
+      <input id="fQ" type="search" placeholder="Search skills, effects, bosses…" autocomplete="off">
+      <select id="fProf" aria-label="Profession"></select>
+      <select id="fAttr" aria-label="Attribute"></select>
+      <select id="fCamp" aria-label="Campaign"></select>
+      <select id="fType" aria-label="Skill type"></select>
+      <label class="chk"><input type="checkbox" id="fElite"> Elite only</label>
+      <label class="chk"><input type="checkbox" id="fFit"> Fits my build</label>
+      <label class="chk"><input type="checkbox" id="fUncap"> Not captured</label>
+    </div>
+    <div class="split">
+      <div class="listwrap"><p class="count mute" id="sCount"></p><ul class="slist" id="sList"></ul></div>
+      <aside class="aside" id="sDetail"></aside>
+    </div>
+  </section>
+
+  <section id="map" class="view" aria-label="Capture map">
+    <div class="filters">
+      <select id="mCamp" aria-label="Campaign"></select>
+      <select id="mProf" aria-label="Profession filter"></select>
+      <input id="mQ" type="search" placeholder="Find boss or skill…" autocomplete="off">
+      <label class="chk"><input type="checkbox" id="mElites" checked> Elites</label>
+      <label class="chk"><input type="checkbox" id="mPets"> Pets</label>
+      <label class="chk"><input type="checkbox" id="mPlaces" checked> Place names</label>
+      <label class="chk"><input type="checkbox" id="mHideCap"> Hide captured</label>
+    </div>
+    <div class="regions" id="mRegions"></div>
+    <div class="split">
+      <div class="mapwrap" id="mWrap">
+        <div class="mapinner" id="mInner"><img id="mImg" alt="" draggable="false"><div id="mLayer"></div></div>
+        <div class="mapbtns"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit">Fit</button></div>
+        <div class="focus" id="mFocus" hidden></div>
+      </div>
+      <aside class="aside" id="mDetail"></aside>
+    </div>
+  </section>
+
+  <section id="library" class="view" aria-label="Build library">
+    <div class="gwf">
+      <div class="gwftxt">
+        <h2>Guild Wars templates folder</h2>
+        <p id="gwStatus" class="mute">Guild Wars keeps skill templates in Documents\Guild Wars\Templates\Skills.</p>
+      </div>
+      <div class="lacts">
+        <button class="btn" id="gwPick">Choose folder</button>
+        <button class="btn gold" id="gwImport">Import from Guild Wars</button>
+        <button class="btn" id="gwExport">Export library to Guild Wars</button>
+      </div>
+      <input type="file" id="gwDirInput" webkitdirectory multiple hidden>
+    </div>
+    <div class="libhead">
+      <h2>Saved builds</h2>
+      <input id="libQ" type="search" placeholder="Search builds or teams…" autocomplete="off">
+      <form id="libImp" class="code">
+        <label class="field grow"><span>Import codes (one per line, optional “Name: code”)</span><textarea id="libCodes" rows="2"></textarea></label>
+        <button class="btn">Import</button>
+      </form>
+    </div>
+    <p class="msg" id="libMsg" role="status"></p>
+    <div id="lib"></div>
+  </section>
+</main>
+
+<script src="data/skills.js"></script>
+<script src="data/maps.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
