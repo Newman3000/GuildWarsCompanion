@@ -15,12 +15,13 @@
 <body>
 <header class="top">
   <div class="brand">
-    <h1>Guild Wars Companion</h1>
+    <h1>Guild Wars Companion <small class="by">– By Aussie Ben</small></h1>
     <p id="dataNote" class="mute">Loading skills…</p>
   </div>
   <nav class="tabs" id="tabs">
     <a href="#build" data-v="build" class="tab-build">Build</a>
     <a href="#skills" data-v="skills">Skills</a>
+    <a href="#team" data-v="team">Team</a>
     <a href="#map" data-v="map">Capture map</a>
     <a href="#library" data-v="library">Library</a>
   </nav>
@@ -46,8 +47,15 @@
    <div class="bgrid">
    <div class="bcol">
     <div class="brow">
-      <label class="field grow"><span>Build name</span><input id="bName" maxlength="40" autocomplete="off"></label>
-      <label class="field w9"><span>Team</span><input id="bTeam" maxlength="30" placeholder="None" autocomplete="off"></label>
+      <label class="field grow"><span id="nameLbl">Build name</span><input id="bName" maxlength="60" autocomplete="off"></label>
+      <label class="field w9"><span>Folder</span><input id="bTeam" maxlength="60" placeholder="None" autocomplete="off"></label>
+    </div>
+    <div class="members" id="members" aria-label="Team members"></div>
+    <div class="brow memctl">
+      <label class="field grow"><span>This member is</span><select id="mRole"></select></label>
+      <button class="btn sm" id="dupMember" title="Copy this member as a new one">Duplicate</button>
+      <button class="btn sm" id="clearMember" title="Reset this build: skills, attributes and bonuses (keeps the player / hero and primary profession)">Clear</button>
+      <button class="btn sm ghost" id="delMember">Remove</button>
     </div>
     <div class="brow">
       <label class="field grow"><span>Primary</span><select id="bPri"></select></label>
@@ -72,7 +80,8 @@
       <div class="meter"><i id="ptsBar"></i></div>
     </div>
     <div id="attrs" class="attrs"></div>
-    <p class="mute hint">Bonus covers runes, headgear, weapon mods, skills and consumables (up to +8, so an attribute can reach 20). Points are 200 at level 20 with all attribute quests done.</p>
+    <p class="msg" id="runeNote"></p>
+    <p class="mute hint">Rune: one per attribute (+1 minor, +2 major, +3 superior). Helm: +1 headgear on one attribute only. Cons.: consumables and skills (up to +4). An attribute can reach 20. Points are 200 at level 20 with all attribute quests done.</p>
     <div class="brow acts">
       <button class="btn gold" id="saveBuild">Save to library</button>
       <button class="btn" id="saveGw" title="Writes this build as a template Guild Wars can load">Save to Guild Wars</button>
@@ -102,22 +111,39 @@
 
   <section id="map" class="view" aria-label="Capture map">
     <div class="filters">
-      <select id="mCamp" aria-label="Campaign"></select>
+      <select id="mCamp" aria-label="Map"></select>
       <select id="mProf" aria-label="Profession filter"></select>
       <input id="mQ" type="search" placeholder="Find boss or skill…" autocomplete="off">
       <label class="chk"><input type="checkbox" id="mElites" checked> Elites</label>
       <label class="chk"><input type="checkbox" id="mPets"> Pets</label>
       <label class="chk"><input type="checkbox" id="mPlaces" checked> Place names</label>
       <label class="chk"><input type="checkbox" id="mHideCap"> Hide captured</label>
+      <label class="chk" id="mPreWrap"><input type="checkbox" id="mPre"> Pre-Searing</label>
     </div>
     <div class="regions" id="mRegions"></div>
     <div class="split">
-      <div class="mapwrap" id="mWrap">
-        <div class="mapinner" id="mInner"><img id="mImg" alt="" draggable="false"><div id="mLayer"></div></div>
+      <div class="mapwrap" id="mWrap" tabindex="0" aria-label="Map. Drag to move, scroll to zoom, arrow keys to pan.">
+        <canvas id="mCanvas" aria-hidden="true"></canvas>
+        <div class="mapinner far" id="mInner"><div id="mZones"></div><div id="mRegionNames"></div><div id="mLayer"></div></div>
         <div class="mapbtns"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit">Fit</button></div>
         <div class="focus" id="mFocus" hidden></div>
       </div>
       <aside class="aside" id="mDetail"></aside>
+    </div>
+  </section>
+
+  <section id="team" class="view" aria-label="Team overview">
+    <div class="teamhead">
+      <div><h2 id="tvName"></h2><p class="mute" id="tvSub"></p></div>
+      <div class="lacts">
+        <button class="btn" id="tvCopy">Copy team codes</button>
+        <button class="btn" id="tvGw">Save to Guild Wars</button>
+        <button class="btn gold" id="tvSave">Save to library</button>
+      </div>
+    </div>
+    <div class="tgrid">
+      <div id="tvRows" class="trows"></div>
+      <aside class="tcheck" id="tvChecks"></aside>
     </div>
   </section>
 
@@ -149,6 +175,7 @@
 
 <script src="data/skills.js"></script>
 <script src="data/maps.js"></script>
+<script src="data/heroes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
